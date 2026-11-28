@@ -1,0 +1,15 @@
+{
+  "toolPermission": "always-proceed",
+  "allowNonWorkspaceAccess": true,
+  "pickerGrouping": "grouped",
+  "statusLine": {
+    "type": "command",
+    "command": "python3 ~/.gemini/antigravity-cli/statusline.py",
+    "padding": 1,
+    "enabled": true
+  },
+  "title": {
+    "type": "command",
+    "command": "python3 ~/.gemini/antigravity-cli/title.py"
+  }
+}

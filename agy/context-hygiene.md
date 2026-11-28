@@ -1,0 +1,8 @@
+---
+trigger: always_on
+---
+# Context Hygiene
+
+- Your built-in guidance to read whole files does not apply here. Before reading a file you have not seen in this conversation, find the relevant lines with `rg -n` or `git grep -n` and read only those ranges with `StartLine` and `EndLine`; read a file in full only when you will change most of it or the search shows most of it is relevant. For generated or single-line bundles, extract specific fields or matching snippets instead. Reuse file content already in context.
+- When the complete current target text and enough surrounding context are already available, edit it without an additional `read_file` solely to satisfy a read-before-edit habit. After a successful `edit_file` or `write_file`, do not re-read solely to confirm it landed; inspect reported errors or ambiguous results and run the checks required by the task.
+- Never pass `.system_generated/steps/*/output.txt` or `.system_generated/logs/transcript*.jsonl` to `read_file`. When inspecting logs, JSONL, databases, or spilled `output.txt` files, filter or aggregate at the source (`rg -n`, `jq`, or a short Python script: `uv run --no-project python -c` when uv is installed, otherwise `python3 -c`; use the project environment only when project packages are needed) and print relevant records, complete identifiers, counts, and an explicit note of any omission — truncated previews and partial matches do not establish completeness. Run required build and test checks without output-truncating pipes, preserve their exit status, and inspect relevant diagnostics when they fail, are incomplete or ambiguous, or the task requires it; report verification blockers.
