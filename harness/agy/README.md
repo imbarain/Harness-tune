@@ -1,6 +1,6 @@
 # agy Harness Toolkit
 
-[中文文档](README.zh-CN.md)
+[中文文档](README.zh-CN.md) · [Back to Harness-tune](../../README.md)
 
 Written for AI agents (or operators) installing and maintaining the `agy` CLI harness. Covers `agy` CLI harness behavior only — no model-selection advice, and no Desktop app (`Antigravity.app`) support. Every component is modular and optional: adopt the full set or install only the pieces you need.
 
@@ -18,7 +18,7 @@ Written for AI agents (or operators) installing and maintaining the `agy` CLI ha
 | `statusline.py` | `~/.gemini/antigravity-cli/statusline.py` | Status bar: fixed 1M-scale usage bar, reduced-window badge, model name, 5h/1w quota (Gemini and third-party Claude/GPT buckets), compaction count |
 | `title.py` | `~/.gemini/antigravity-cli/title.py` | Terminal/tab title: fills in missing generated titles for new sessions |
 
-You can run directly from a Git checkout (`cd agy`), or copy/extract this directory to a fixed local path (examples below use `~/.local/share/agy-share/`).
+You can run directly from a Git checkout (`cd harness/agy`), or copy/extract this directory to a fixed local path (examples below use `~/.local/share/agy-share/`).
 
 ## 2. Harness Issues Addressed
 
@@ -32,7 +32,7 @@ You can run directly from a Git checkout (`cd agy`), or copy/extract this direct
 
 Follow the steps in order, skipping any optional component you do not want (for example, skip step 4 and the `agy()` wrapper in step 9 if you do not want the binary patch, or install only `context-hygiene.md` for context savings). Sections 4 and 5 explain each step in detail.
 
-1. Clone or check out this repository and `cd agy` (or extract an archive to a fixed directory such as `~/.local/share/agy-share/` and `cd` into it). Run the commands below from this directory.
+1. Clone or check out this repository and `cd harness/agy` (or extract an archive to a fixed directory such as `~/.local/share/agy-share/` and `cd` into it). Run the commands below from this directory.
 2. Check `python3` (≥3.11), `rg` (or `git grep`), and the native `agy` binary path; back up the original `agy` binary (the patcher does not create backups) and `~/.gemini/antigravity-cli/settings.json`.
 3. Exit all running `agy` processes so `agy` does not overwrite `settings.json` on startup/exit and the patched binary takes effect cleanly on the next launch; keep them closed until step 7 finishes.
 4. Apply the binary patch (optional):
@@ -130,7 +130,7 @@ Follow the steps in order, skipping any optional component you do not want (for 
 
 ### `context-hygiene.md` Benchmark
 
-In a controlled 30-run (15-pair) benchmark on `agy 1.5.18` (`Gemini 4 Neon High`, `512K`), `context-hygiene.md` preserved a **30/30** objective pass rate while cutting pooled mean total tokens by **22.0%** (`-16.9%` mean paired change; `13/15` pairs, `p=0.0074`) and pooled mean tool result volume by **50.9%** (`-38.8%` mean paired change; `14/15` pairs, `p=0.0010`), with a `0.993x` median within-pair wall-time ratio. Savings were largest on read-heavy diagnosis (`-45.8%` arm-median total tokens, `5/5` wins), moderate on multi-file editing (`-15.3%`, `5/5` wins), and roughly neutral on short 3–4 turn shell/SQLite audits (`-0.1%` arm mean, `3/5` wins). See [benchmarks/README.md](benchmarks/README.md) for the full per-task breakdown, rule-by-rule diagnostics, and limitations.
+In a controlled 30-run (15-pair) benchmark on `agy 1.5.18` (`Gemini 4 Neon High`, `512K`), `context-hygiene.md` preserved a **30/30** objective pass rate while cutting pooled mean total tokens by **22.0%** (`-16.9%` mean paired change; `13/15` pairs, `p=0.0074`) and pooled mean tool result volume by **50.9%** (`-38.8%` mean paired change; `14/15` pairs, `p=0.0010`), with a `0.993x` median within-pair wall-time ratio. Savings were largest on read-heavy diagnosis (`-45.8%` arm-median total tokens, `5/5` wins), moderate on multi-file editing (`-15.3%`, `5/5` wins), and roughly neutral on short 3–4 turn shell/SQLite audits (`-0.1%` arm mean, `3/5` wins). See [context-hygiene/README.md](context-hygiene/README.md) for the full per-task breakdown, rule-by-rule diagnostics, and limitations.
 
 ## 6. Troubleshooting
 

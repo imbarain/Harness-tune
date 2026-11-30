@@ -1,6 +1,6 @@
 # agy Harness 增强包
 
-[English](README.md)
+[English](README.md) · [返回 Harness-tune](../../README.zh-CN.md)
 
 面向负责安装与维护的 AI Agent（或维护者）。仅处理 `agy` CLI harness 行为，不涉及模型选择建议，不支持桌面应用（Antigravity.app）。所有组件均可按需独立选用：既可完整安装，也可只取需要的部分。
 
@@ -18,7 +18,7 @@
 | `statusline.py` | `~/.gemini/antigravity-cli/statusline.py` | 状态栏：固定 1M 满格用量条、缩减档位标记、模型名、5h/1w 配额（Gemini 及 Claude/GPT 第三方配额）、压缩次数 |
 | `title.py` | `~/.gemini/antigravity-cli/title.py` | 终端/标签页标题：补齐新建会话缺失的生成标题 |
 
-可直接从 Git 检出目录运行（`cd agy`），或将本目录复制/解压到固定位置，下文示例以 `~/.local/share/agy-share/` 为例。
+可直接从 Git 检出目录运行（`cd harness/agy`），或将本目录复制/解压到固定位置，下文示例以 `~/.local/share/agy-share/` 为例。
 
 ## 2. 本包解决的 Harness 问题
 
@@ -32,7 +32,7 @@
 
 按顺序执行，不需要的可选组件可直接跳过（例如不打二进制补丁可跳过第 4 步及第 9 步中的 `agy()` 包装；只控上下文可仅安装 `context-hygiene.md`）。第 4、5 节是各步骤的详细说明。
 
-1. 克隆/检出本仓库并执行 `cd agy`（或将发行归档解压至固定目录如 `~/.local/share/agy-share/` 并 `cd` 进入），后续命令均在本目录内执行。
+1. 克隆/检出本仓库并执行 `cd harness/agy`（或将发行归档解压至固定目录如 `~/.local/share/agy-share/` 并 `cd` 进入），后续命令均在本目录内执行。
 2. 检查 `python3`（≥3.11）、`rg`（或 `git grep`）与原生 `agy` 二进制路径；备份原版 `agy` 二进制（脚本不自动备份）与 `~/.gemini/antigravity-cli/settings.json`。
 3. 退出全部 `agy` 进程，避免 `agy` 在启动或退出时覆盖 `settings.json`，并确保新打补丁的二进制在下次启动时干净生效；直到第 7 步完成前保持退出。
 4. 打二进制补丁（可选）：
@@ -130,7 +130,7 @@
 
 ### `context-hygiene.md` 实测效果
 
-在 `agy 1.5.18`（`Gemini 4 Neon High`、`512K`）上的 30 次运行（15 对）隔离对照基准中，`context-hygiene.md` 保持了 **30/30** 客观验收全通过，同时将总 tokens 合并均值压低 **22.0%**（15 对配对变化均值 `-16.9%`；`13/15` 对胜出，`p=0.0074`）、工具结果字符合并均值压低 **50.9%**（配对变化均值 `-38.8%`；`14/15` 对胜出，`p=0.0010`），逐对耗时中位比值为 `0.993x`。分任务看，重阅读排障省幅最大（组中位总 tokens `-45.8%`，5/5 胜），多文件修改收益稳健（`-15.3%`，5/5 胜），极短的 3–4 轮命令行/SQLite 审计基本中性（组均值 `-0.1%`，3/5 胜）。完整分任务数据、逐条规则诊断与局限说明见 [benchmarks/README.zh-CN.md](benchmarks/README.zh-CN.md)。
+在 `agy 1.5.18`（`Gemini 4 Neon High`、`512K`）上的 30 次运行（15 对）隔离对照基准中，`context-hygiene.md` 保持了 **30/30** 客观验收全通过，同时将总 tokens 合并均值压低 **22.0%**（15 对配对变化均值 `-16.9%`；`13/15` 对胜出，`p=0.0074`）、工具结果字符合并均值压低 **50.9%**（配对变化均值 `-38.8%`；`14/15` 对胜出，`p=0.0010`），逐对耗时中位比值为 `0.993x`。分任务看，重阅读排障省幅最大（组中位总 tokens `-45.8%`，5/5 胜），多文件修改收益稳健（`-15.3%`，5/5 胜），极短的 3–4 轮命令行/SQLite 审计基本中性（组均值 `-0.1%`，3/5 胜）。完整分任务数据、逐条规则诊断与局限说明见 [context-hygiene/README.zh-CN.md](context-hygiene/README.zh-CN.md)。
 
 ## 6. 故障速查
 
