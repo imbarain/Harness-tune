@@ -2,7 +2,7 @@
 
 [English](README.md) · [返回 Harness-tune](../../README.zh-CN.md)
 
-跨 `Antigravity CLI`（`agy`）、`Codex`、`Claude Code` 与第四款 CLI 工具的实证评测，共 **96 次确定性读页运行 + 737 次 LLM 运行**：**没有任何单一搜索后端通吃所有场景**，而 `defuddle → exa-contents → playwright` 以零 Firecrawl 成本达成 **24/24（100%）** 读页覆盖。
+跨 `Antigravity CLI`（`agy`）、`Codex`、`Claude Code` 与第四款 CLI 工具的实证评测，共 **96 次确定性读页运行 + 737 次 LLM 运行**：**没有任何单一搜索后端通吃所有场景**，而 `defuddle → exa-contents → playwright` 组合可达成 **24/24（100%）** 读页覆盖，在当前场景下可替代 Firecrawl。
 
 ## Exa 与 Claude Code 搭配方式
 
@@ -27,7 +27,7 @@
 | **`firecrawl scrape`** | **24/24** | **104/104 (100%)** | 2.2s / 2.9s | `1,000` 积分/月；PDF 按页扣费（24 URL 耗 `64` 积分）；约 10 req/min；`5×–45×` 导航冗余 |
 | **`playwright`**（无头） | 14/24 | 65/104 (62.5%) | 6.6s / 7.4s | 免费；CSR SPA `4/4`（JS 跳转 SPA、Notion 页面）；CF（`0/3`）与 PDF（`0/3`）失败 |
 
-**结论**：`defuddle` → `exa-contents` → 无头 `playwright` 组合达成 **24/24（100%）** 覆盖且 **0 Firecrawl 积分**（可直接淘汰 Firecrawl）。
+**结论**：`defuddle` → `exa-contents` → 无头 `playwright` 组合即可达成 **24/24（100%）** 覆盖，在该组合下可替代 Firecrawl。
 
 ### 2. 跨 Harness 搜索后端 × 推理强度对比（480 次）
 
@@ -39,7 +39,7 @@
 | **`agy`** / `Gemini 4 Neon` | `native xhigh` | 30/30 | 0 | 260.1s | `352.6k` 输出（`13.11M` 缓存读）— 负收益 |
 | **`agy`** / `Gemini 4 Neon` | **`exa-search low`** ★ | **30/30** | **0** | **54.4s** | **`46.6k` 输出 — 较 `native high` 快 2.9×，输出少 4.1×** |
 | **`agy`** / `Gemini 4 Neon` | `exa-search high` | 30/30 | 0 | 78.9s | `104.7k` 输出（较 `native high` 快 `2.0×`） |
-| **`agy`** / `Gemini 4 Neon` | `firecrawl`（10 题限速） | 9/10 | 0（`1` 次明确漏答） | 123.3s | 约 4.7 积分/题，`0` 挽回 — 淘汰 |
+| **`agy`** / `Gemini 4 Neon` | `firecrawl`（10 题限速） | 9/10 | 0（`1` 次明确漏答） | 123.3s | 约 4.7 积分/题，`0` 额外挽回 |
 | **`Codex`** / `GPT-6.2 Sol` | `native low` | 29/30 | 0（`1` 次明确漏答） | 29.1s | `14.7k` 输出 / 30 题（`0` 编造） |
 | **`Codex`** / `GPT-6.2 Sol` | **`native medium`** ★ | **30/30** | **0** | **36.9s** | **`20.7k` 输出（`fact=1.000`，虚假前提 `4/4`）** |
 | **`Codex`** / `GPT-6.2 Sol` | `native high` | 30/30 | 0 | 40.0s | `25.8k` 输出 / 30 题 |
@@ -76,7 +76,7 @@
 ## 核心结论
 
 - **按 Harness 选搜索默认项**：`Codex` 保持原生 `medium`（`30/30`、`36.9s`）；`Claude Code` 按上述 `rules/web.md` 规则将 `exa-search` 与 `WebSearch` 搭配使用（`19/19`、快 `3.0×`、成本 `-50%`）；`agy` 按需选原生 `high`（`60/60`、零 API 费）或 `exa-search low`（`30/30`、快 `2.9×`、输出少 `4.1×`）。
-- **彻底弃用 Firecrawl**：`defuddle → exa-contents → playwright` 以 Exa 统一 `$0.001`/页达成 `24/24`，避开 Firecrawl 1,000 积分上限与 PDF 按页扣费；`firecrawl search` 以约 4.7 积分/题仅带来 `0` 项额外挽回。
+- **三工具组合下可替代 Firecrawl**：`defuddle → exa-contents → playwright` 组合以 Exa 统一 `$0.001`/页达成 `24/24` 覆盖（避开 1,000 积分月上限与 PDF 按页扣费），且 `firecrawl search` 在约 4.7 积分/题下未带来额外挽回。
 - **规则必须用真实轨迹验收**：箭头链写法在静态问答拿 `9/9` 却在真实工具执行仅 `1/9`；显式条件措辞可同时修好路由合规与重试死循环，且不掩盖凭据故障。
 
 ## 范围与边界

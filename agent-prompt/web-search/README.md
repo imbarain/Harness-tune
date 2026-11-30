@@ -2,7 +2,7 @@
 
 [中文文档](README.zh-CN.md) · [Back to Harness-tune](../../README.md)
 
-Empirical evaluation of **96 deterministic page-read runs and 737 LLM runs** across `Antigravity CLI` (`agy`), `Codex`, `Claude Code`, and a 4th CLI harness: **no single search backend wins everywhere**, and `defuddle → exa-contents → playwright` hits **24/24 (100%)** page reads at zero Firecrawl cost.
+Empirical evaluation of **96 deterministic page-read runs and 737 LLM runs** across `Antigravity CLI` (`agy`), `Codex`, `Claude Code`, and a 4th CLI harness: **no single search backend wins everywhere**, and combining `defuddle → exa-contents → playwright` reaches **24/24 (100%)** page-read coverage—making it a viable alternative to Firecrawl for this workload.
 
 ## Pairing Exa with Claude Code
 
@@ -27,7 +27,7 @@ To pair `exa-search` with `Claude Code` without retry loops or masked credential
 | **`firecrawl scrape`** | **24/24** | **104/104 (100%)** | 2.2s / 2.9s | `1,000` cr/mo; per-page PDF billing (`64` cr for 24 URLs); ~10 req/min; `5×–45×` nav bloat |
 | **`playwright`** (headless) | 14/24 | 65/104 (62.5%) | 6.6s / 7.4s | Free; `4/4` CSR SPAs (JS-redirect SPA, Notion page); fails CF (`0/3`) & PDF (`0/3`) |
 
-**Takeaway**: `defuddle` → `exa-contents` → headless `playwright` reaches **24/24 (100%)** with **0 Firecrawl credits** (Firecrawl retired).
+**Takeaway**: Combining `defuddle` → `exa-contents` → headless `playwright` reaches **24/24 (100%)** coverage, which can replace Firecrawl in this workflow.
 
 ### 2. Search Backends × Effort Across Harnesses (480 Runs)
 
@@ -39,7 +39,7 @@ To pair `exa-search` with `Claude Code` without retry loops or masked credential
 | **`agy`** / `Gemini 4 Neon` | `native xhigh` | 30/30 | 0 | 260.1s | `352.6k` out (`13.11M` cache) — negative ROI |
 | **`agy`** / `Gemini 4 Neon` | **`exa-search low`** ★ | **30/30** | **0** | **54.4s** | **`46.6k` out — 2.9× faster, 4.1× fewer out vs `native high`** |
 | **`agy`** / `Gemini 4 Neon` | `exa-search high` | 30/30 | 0 | 78.9s | `104.7k` out (`2.0×` faster vs `native high`) |
-| **`agy`** / `Gemini 4 Neon` | `firecrawl` (10q paced) | 9/10 | 0 (`1` explicit miss) | 123.3s | ~4.7 cr/q, `0` rescues — dropped |
+| **`agy`** / `Gemini 4 Neon` | `firecrawl` (10q paced) | 9/10 | 0 (`1` explicit miss) | 123.3s | ~4.7 cr/q, `0` additional rescues |
 | **`Codex`** / `GPT-6.2 Sol` | `native low` | 29/30 | 0 (`1` explicit miss) | 29.1s | `14.7k` out / 30q (`0` fabrications) |
 | **`Codex`** / `GPT-6.2 Sol` | **`native medium`** ★ | **30/30** | **0** | **36.9s** | **`20.7k` out (`fact=1.000`, `4/4` false-premise)** |
 | **`Codex`** / `GPT-6.2 Sol` | `native high` | 30/30 | 0 | 40.0s | `25.8k` out / 30q |
@@ -76,7 +76,7 @@ Under `env -i`, missing `EXA_API_KEY` returned `402 X402_PAYMENT_REQUIRED` (rete
 ## Key Takeaways
 
 - **Route search per harness**: Keep `Codex` on native `medium` (`30/30`, `36.9s`); pair `Claude Code` with Exa using the `rules/web.md` fallback rule above (`19/19`, `3.0×` faster, `-50%` cost); use `agy` native `high` (`60/60`, `$0` API) or `exa-search low` (`30/30`, `2.9×` faster, `4.1×` fewer output tokens).
-- **Drop Firecrawl completely**: `defuddle → exa-contents → playwright` hits `24/24` at flat `$0.001`/page on Exa vs. Firecrawl's 1,000-credit cap and per-page PDF billing; `firecrawl search` added `0` rescues at ~4.7 cr/q.
+- **`defuddle → exa-contents → playwright` can replace Firecrawl**: The three-tool combination matches `24/24` coverage at flat `$0.001`/page on Exa (avoiding the 1,000-credit monthly cap and per-page PDF billing), while `firecrawl search` added `0` extra rescues at ~4.7 cr/q.
 - **Evaluate rules on real trajectories**: Arrow-chain prose passed Q&A (`9/9`) yet failed live execution (`1/9`); explicit conditional wording fixes routing compliance and caps search retries without hiding credential errors.
 
 ## Scope & Caveats
