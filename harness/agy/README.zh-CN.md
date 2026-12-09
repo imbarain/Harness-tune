@@ -14,7 +14,7 @@
 | `patch-context.py` | 仓库检出目录 / 包目录 | CLI 二进制补丁器（禁 Clearcut 遥测上传） |
 | `agy-update.sh` | 仓库检出目录 / 包目录 | 包装 `agy update`，升级后自动重打补丁 |
 | `context-hygiene.md` | `~/.gemini/config/rules/context-hygiene.md` | 约束 harness 减少整文件读取、重复读取与读取溢出日志 |
-| `settings-snippet.json` | 合并进 `~/.gemini/antigravity-cli/settings.json` | 免确认权限、跨工作区访问、`/resume` 分组、状态栏与标题钩子 |
+| `settings-snippet.json` | 合并进 `~/.gemini/antigravity-cli/settings.json` | 免确认权限、跨工作区访问、自适应配色、`/resume` 分组、关闭满意度调查弹窗、状态栏与标题钩子 |
 | `statusline.py` | `~/.gemini/antigravity-cli/statusline.py` | 状态栏：固定 1M 满格用量条、缩减档位标记、模型名、5h/1w 配额（Gemini 及 Claude/GPT 第三方配额）、压缩次数 |
 | `title.py` | `~/.gemini/antigravity-cli/title.py` | 终端/标签页标题：补齐新建会话缺失的生成标题 |
 
@@ -120,13 +120,15 @@
 
 - **规则**：`context-hygiene.md` 顶部 `trigger: always_on` 使其自动加载。保留用户已有的 `~/.gemini/config/AGENTS.md`（`agy` CLI/IDE/桌面共用）；**禁止**写入 `~/.gemini/GEMINI.md`（Gemini CLI 也会读取）。
 - **设置**：
-  - `toolPermission: "always-proceed"`、`allowNonWorkspaceAccess: true`：免逐次确认并允许跨工作区访问（仅在可信环境使用）。如需保留确认并限制访问范围，请显式设为 `"toolPermission": "request-review"` 和 `"allowNonWorkspaceAccess": false`（合并时省略键会保留原有宽松值），同时确认 CLI 执行模式（勿假设 `toolPermission` 单独可覆盖无人值守 `auto` 执行）、核对合并后的 `~/.gemini/antigravity-cli/settings.json`，并按需配置 `permissions.allow`，如 `["command(pwd)", "command(ls)", "command(rg)", "command(git status)", "command(git diff)"]`。`agentMode` 与 `colorScheme` 沿用官方默认值（`auto` 与 `terminal`）。
+  - `toolPermission: "always-proceed"`、`allowNonWorkspaceAccess: true`：免逐次确认并允许跨工作区访问（仅在可信环境使用）。如需保留确认并限制访问范围，请显式设为 `"toolPermission": "request-review"` 和 `"allowNonWorkspaceAccess": false`（合并时省略键会保留原有宽松值），同时确认 CLI 执行模式（勿假设 `toolPermission` 单独可覆盖无人值守 `auto` 执行）、核对合并后的 `~/.gemini/antigravity-cli/settings.json`，并按需配置 `permissions.allow`，如 `["command(pwd)", "command(ls)", "command(rg)", "command(git status)", "command(git diff)"]`。`agentMode` 沿用官方默认值（`auto`）。
+  - `colorScheme: "adaptive"`（需 `agy 1.5.23+`）：随终端背景明暗自动切换浅色/深色配色（默认 `light` / `dark`，可按需通过 `lightColorScheme` / `darkColorScheme` 覆盖）。
   - `pickerGrouping: "grouped"`：`/resume` 按工作区分组。
+  - `showFeedbackSurvey: false`：关闭主动弹出的满意度调查提示。
   - `statusLine`、`title`：挂载显示脚本；若移动了脚本位置需同步修改 `settings.json` 中的路径；若 `agy` 环境找不到 `python3`，将其替换为绝对路径。
 - **显示脚本**：均为纯标准库、只读打开本地 SQLite。
   - `statusline.py`：用量条固定 1,000,000 tokens 满格（30% 黄、50% 红，支持 `--theme light|dark`）；仅对 `128k` / `256k` / `512k` 缩减档位显示容量角标；优先读会话库防压缩后脏数据，首轮前回退读取 `AGY_CLI_AUTO_COMPACT_OVERRIDE`；同时支持 Gemini（`gemini-5h`、`gemini-weekly` / `gemini-argon-wtu-weekly`）与 Claude/GPT 第三方模型（`3p-5h`、`3p-weekly`）的 5h/1w 配额显示。
   - `title.py`：优先读载荷 `conversation_title`，缺失时查 `~/.gemini/antigravity-cli/conversation_summaries.db`，仍无则回退 `agy`。
-  - 自定义数据目录时修改 `statusline.py` 的 `CONFIG_DIR` 与 `title.py` 的 `SUMMARIES`。
+  - 两个脚本都会自动跟随 `ANTIGRAVITY_APP_DATA_DIR`（仅在该变量未设置时回退到 `statusline.py` 的 `CONFIG_DIR` 与 `title.py` 的 `SUMMARIES`）。
 
 ### `context-hygiene.md` 实测效果
 
@@ -139,7 +141,7 @@
 | 升级后遥测补丁失效 | 包装脚本外替换了 CLI | 退出 `agy`，跑 `--mode check`，返回 `1` 时 `apply` 再 `check` |
 | `check` / `apply` 退出码 `2` | 新版符号变更、二进制损坏或未找到原生二进制 | 停止等待适配，禁止强改 |
 | 状态栏空白或 `statusline error` | Python 路径或版本不符，或载荷/数据库结构变更 | 跑第 3 节第 8 步自检查 stdout/stderr |
-| 标题始终显示 `agy` | 尚未生成标题，或 `conversation_summaries.db` 路径/表结构不符 | 核对 `title.py` 中的 `SUMMARIES` 路径与表结构，并确认该会话已生成标题 |
+| 标题始终显示 `agy` | 尚未生成标题，或 `conversation_summaries.db` 路径/表结构不符 | 核对 `ANTIGRAVITY_APP_DATA_DIR`（或 `title.py` 中回退 `SUMMARIES`）的路径与表结构，并确认该会话已生成标题 |
 | macOS 补丁后无法启动 | 系统拒绝 ad-hoc 签名 | 重装官方 `agy` CLI 恢复 |
 
 ## 7. 无头调用（`agy -p`）

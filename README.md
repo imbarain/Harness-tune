@@ -26,7 +26,7 @@ Harness-specific configs, patches, and helpers live under [`harness/`](harness/)
   - `harness/agy/context-hygiene.md` — Always-on rule curbing whole-file reads, redundant re-reads, and reading spilled command output logs.
   - `harness/agy/patch-context.py` & `harness/agy/agy-update.sh` — Binary patcher disabling Clearcut telemetry uploads on Linux x86-64 ELF and macOS arm64 Mach-O, plus an update wrapper that re-applies the patch.
   - `harness/agy/statusline.py` & `harness/agy/title.py` — Stdlib-only status bar (1M-scale usage bar, reduced-window badge, Gemini & third-party 5h/1w quota, compaction count) and terminal/tab title helper.
-  - `harness/agy/settings-snippet.json` — Mergeable settings defaults for permissions, `/resume` grouping, status line, and title hooks.
+  - `harness/agy/settings-snippet.json` — Mergeable settings defaults for permissions, adaptive color scheme, `/resume` grouping, disabled feedback surveys, status line, and title hooks.
 
 ## License
 

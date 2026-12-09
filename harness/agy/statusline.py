@@ -263,6 +263,11 @@ def badge_window(raw_window: int, compact_limit: int | None) -> int:
     return raw_window if raw_window in AGY_REDUCED_LIMITS else 0
 
 
+def app_data_dir() -> Path:
+    env_dir = os.environ.get("ANTIGRAVITY_APP_DATA_DIR")
+    return Path(env_dir).expanduser() if env_dir else CONFIG_DIR
+
+
 def agy_stats(data: dict) -> dict:
     raw_window = (data.get("context_window") or {}).get("context_window_size")
     model_window = (
@@ -273,11 +278,20 @@ def agy_stats(data: dict) -> dict:
     configured_limit = agy_configured_limit(model_window)
     base = {"compact_limit": configured_limit, "count": 0}
     conversation = data.get("conversation_id") or data.get("session_id")
-    if not conversation:
+    if (
+        not isinstance(conversation, str)
+        or not conversation
+        or conversation in (".", "..")
+        or Path(conversation).name != conversation
+    ):
         return base
-    path = CONFIG_DIR / "conversations" / f"{conversation}.db"
+    path = app_data_dir() / "conversations" / f"{conversation}.db"
     try:
-        with closing(sqlite3.connect(path.as_uri() + "?mode=ro", uri=True, timeout=0.1)) as db:
+        if not path.exists() or not path.is_file():
+            return base
+        with closing(
+            sqlite3.connect(path.resolve().as_uri() + "?mode=ro", uri=True, timeout=0.1)
+        ) as db:
             compactions, last_checkpoint = db.execute(
                 "SELECT COUNT(*), COALESCE(MAX(idx), -1) FROM steps "
                 "WHERE step_type = 23 AND status = 3"
@@ -288,35 +302,35 @@ def agy_stats(data: dict) -> dict:
             gen_row = db.execute(
                 "SELECT data FROM gen_metadata ORDER BY idx DESC LIMIT 1"
             ).fetchone()
-    except sqlite3.Error:
+
+        exec_limit = None
+        if exec_row and exec_row[0]:
+            checkpoint_cfg = protobuf_bytes(protobuf_bytes(exec_row[0]).get(10, b"")).get(2, b"")
+            limit = protobuf_fields(checkpoint_cfg)[0].get(5, 0) if checkpoint_cfg else 0
+            if limit > 0:
+                exec_limit = limit
+
+        last_billed = 0
+        estimated_tokens = None
+        cwm_limit = None
+        step_indices = []
+        if gen_row and gen_row[0]:
+            outer_vars, outer = protobuf_fields(gen_row[0])
+            if 2 in outer:
+                step_indices = packed_varints(outer[2])
+            elif 2 in outer_vars:
+                step_indices.append(outer_vars[2])
+            metadata = protobuf_bytes(outer.get(1, b""))
+            if 4 in metadata:
+                usage, _ = protobuf_fields(metadata[4])
+                last_billed = usage.get(2, 0) + usage.get(4, 0) + usage.get(5, 0)
+            cwm = protobuf_bytes(metadata.get(9, b"")).get(10, b"")
+            cwm_vars = protobuf_fields(cwm)[0] if cwm else {}
+            if cwm_vars.get(4, 0) > 0:
+                cwm_limit = cwm_vars[4]
+            estimated_tokens = cwm_vars.get(1)
+    except (OSError, sqlite3.Error, ValueError, TypeError):
         return base
-
-    exec_limit = None
-    if exec_row and exec_row[0]:
-        checkpoint_cfg = protobuf_bytes(protobuf_bytes(exec_row[0]).get(10, b"")).get(2, b"")
-        limit = protobuf_fields(checkpoint_cfg)[0].get(5, 0) if checkpoint_cfg else 0
-        if limit > 0:
-            exec_limit = limit
-
-    last_billed = 0
-    estimated_tokens = None
-    cwm_limit = None
-    step_indices = []
-    if gen_row:
-        outer_vars, outer = protobuf_fields(gen_row[0])
-        if 2 in outer:
-            step_indices = packed_varints(outer[2])
-        elif 2 in outer_vars:
-            step_indices.append(outer_vars[2])
-        metadata = protobuf_bytes(outer.get(1, b""))
-        if 4 in metadata:
-            usage, _ = protobuf_fields(metadata[4])
-            last_billed = usage.get(2, 0) + usage.get(4, 0) + usage.get(5, 0)
-        cwm = protobuf_bytes(metadata.get(9, b"")).get(10, b"")
-        cwm_vars = protobuf_fields(cwm)[0] if cwm else {}
-        if cwm_vars.get(4, 0) > 0:
-            cwm_limit = cwm_vars[4]
-        estimated_tokens = cwm_vars.get(1)
 
     if last_checkpoint >= 0 and (
         not gen_row or not step_indices or max(step_indices) < last_checkpoint

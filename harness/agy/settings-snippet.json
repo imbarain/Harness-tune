@@ -1,7 +1,9 @@
 {
   "toolPermission": "always-proceed",
   "allowNonWorkspaceAccess": true,
+  "colorScheme": "adaptive",
   "pickerGrouping": "grouped",
+  "showFeedbackSurvey": false,
   "statusLine": {
     "type": "command",
     "command": "python3 ~/.gemini/antigravity-cli/statusline.py",

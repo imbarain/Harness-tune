@@ -26,7 +26,7 @@
   - `harness/agy/context-hygiene.md` — 常驻规则，抑制整文件读取、编辑前后重复读盘与直接读取溢出的命令日志。
   - `harness/agy/patch-context.py` & `harness/agy/agy-update.sh` — 关闭 Linux x86-64 ELF 与 macOS arm64 Mach-O 上 Clearcut 遥测上传的二进制补丁及更新后自动重打补丁脚本。
   - `harness/agy/statusline.py` & `harness/agy/title.py` — 仅依赖标准库的状态栏（固定 1M 满格用量条、缩减档位标记、Gemini 及第三方 5h/1w 配额、压缩次数）与终端标题脚本。
-  - `harness/agy/settings-snippet.json` — 可合并的默认配置片段（权限、`/resume` 分组、状态栏与标题钩子）。
+  - `harness/agy/settings-snippet.json` — 可合并的默认配置片段（权限、自适应配色、`/resume` 分组、关闭满意度调查弹窗、状态栏与标题钩子）。
 
 ## 许可协议
 

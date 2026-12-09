@@ -14,7 +14,7 @@ Written for AI agents (or operators) installing and maintaining the `agy` CLI ha
 | `patch-context.py` | Checkout / package dir | CLI binary patcher (disables Clearcut telemetry uploads) |
 | `agy-update.sh` | Checkout / package dir | Wraps `agy update` and re-applies the patch after an upgrade |
 | `context-hygiene.md` | `~/.gemini/config/rules/context-hygiene.md` | Curbs full-file reads, redundant re-reads, and reading spilled output logs |
-| `settings-snippet.json` | Merged into `~/.gemini/antigravity-cli/settings.json` | Permission defaults, cross-workspace access, `/resume` grouping, status line and title hooks |
+| `settings-snippet.json` | Merged into `~/.gemini/antigravity-cli/settings.json` | Permission defaults, cross-workspace access, adaptive color scheme, `/resume` grouping, disabled feedback surveys, status line and title hooks |
 | `statusline.py` | `~/.gemini/antigravity-cli/statusline.py` | Status bar: fixed 1M-scale usage bar, reduced-window badge, model name, 5h/1w quota (Gemini and third-party Claude/GPT buckets), compaction count |
 | `title.py` | `~/.gemini/antigravity-cli/title.py` | Terminal/tab title: fills in missing generated titles for new sessions |
 
@@ -120,13 +120,15 @@ Follow the steps in order, skipping any optional component you do not want (for 
 
 - **Rules**: `trigger: always_on` in the frontmatter of `context-hygiene.md` loads it automatically. Keep any existing `~/.gemini/config/AGENTS.md` (shared by `agy` CLI/IDE/Desktop); **do not** write to `~/.gemini/GEMINI.md` (also read by Gemini CLI).
 - **Settings**:
-  - `toolPermission: "always-proceed"`, `allowNonWorkspaceAccess: true`: skips per-tool confirmations and permits cross-workspace access (trusted environments only). To retain confirmations and stay inside the workspace, explicitly set `"toolPermission": "request-review"` and `"allowNonWorkspaceAccess": false` (omitting them during merge leaves any pre-existing permissive values untouched), verify your CLI execution mode (do not assume `toolPermission` alone overrides unattended `auto` execution), verify the resulting merged `~/.gemini/antigravity-cli/settings.json`, and configure `permissions.allow` as needed, e.g. `["command(pwd)", "command(ls)", "command(rg)", "command(git status)", "command(git diff)"]`. `agentMode` and `colorScheme` keep the official defaults (`auto` and `terminal`).
+  - `toolPermission: "always-proceed"`, `allowNonWorkspaceAccess: true`: skips per-tool confirmations and permits cross-workspace access (trusted environments only). To retain confirmations and stay inside the workspace, explicitly set `"toolPermission": "request-review"` and `"allowNonWorkspaceAccess": false` (omitting them during merge leaves any pre-existing permissive values untouched), verify your CLI execution mode (do not assume `toolPermission` alone overrides unattended `auto` execution), verify the resulting merged `~/.gemini/antigravity-cli/settings.json`, and configure `permissions.allow` as needed, e.g. `["command(pwd)", "command(ls)", "command(rg)", "command(git status)", "command(git diff)"]`. `agentMode` keeps the official default (`auto`).
+  - `colorScheme: "adaptive"` (requires `agy 1.5.23+`): switches automatically between light and dark schemes following the terminal background (defaults to `light` / `dark`; override with `lightColorScheme` / `darkColorScheme` if desired).
   - `pickerGrouping: "grouped"`: groups `/resume` by workspace.
+  - `showFeedbackSurvey: false`: disables proactive satisfaction survey popups.
   - `statusLine`, `title`: hooks the display scripts; if you relocate the scripts, update their paths in `settings.json`, and replace `python3` with an absolute path if `agy`'s environment cannot find it on `PATH`.
 - **Display scripts**: Standard library only; open local SQLite databases read-only.
   - `statusline.py`: Usage bar uses a fixed 1,000,000-token scale (yellow at 30%, red at 50%, supports `--theme light|dark`); shows a window badge only for reduced tiers (`128k` / `256k` / `512k`); prefers the conversation SQLite DB to avoid stale post-compaction payload data and falls back to `AGY_CLI_AUTO_COMPACT_OVERRIDE` before the first turn; renders 5h/1w quota for both Gemini (`gemini-5h`, `gemini-weekly` / `gemini-argon-wtu-weekly`) and third-party Claude/GPT (`3p-5h`, `3p-weekly`) models.
   - `title.py`: Prefers `conversation_title` from the payload, falls back to `~/.gemini/antigravity-cli/conversation_summaries.db`, and defaults to `agy`.
-  - For a custom data directory, adjust `CONFIG_DIR` in `statusline.py` and `SUMMARIES` in `title.py`.
+  - Both scripts follow `ANTIGRAVITY_APP_DATA_DIR` automatically (`CONFIG_DIR` in `statusline.py` and `SUMMARIES` in `title.py` are used only as fallbacks when that variable is unset).
 
 ### `context-hygiene.md` Benchmark
 
@@ -139,7 +141,7 @@ In a controlled 30-run (15-pair) benchmark on `agy 1.5.18` (`Gemini 4 Neon High`
 | Telemetry patch lost after upgrade | CLI binary replaced outside `agy-update.sh` | Exit `agy`, run `--mode check`; if exit `1`, run `apply` then `check` |
 | `check` / `apply` exits `2` | Upstream symbol change, corrupt binary, or native binary not found | Stop and wait for an updated patcher; do not force-modify |
 | Blank status bar or `statusline error` | Wrong Python path/version, or payload/DB schema change | Run the step 8 self-check in Section 3 and inspect stdout/stderr |
-| Title stays `agy` | Title not yet generated, or `conversation_summaries.db` path/schema mismatch | Verify `SUMMARIES` DB path/schema in `title.py` and confirm a title has been generated for the session |
+| Title stays `agy` | Title not yet generated, or `conversation_summaries.db` path/schema mismatch | Verify `ANTIGRAVITY_APP_DATA_DIR` (or fallback `SUMMARIES` in `title.py`) path/schema and confirm a title has been generated for the session |
 | macOS refuses to launch patched binary | OS rejected ad-hoc code signature | Reinstall the official `agy` CLI to recover |
 
 ## 7. Headless Invocation (`agy -p`)
